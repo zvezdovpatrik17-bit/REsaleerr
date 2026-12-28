@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Resale — рабочий стол</title>
+<meta name="claude:search" content="Игрушечный рабочий стол с приложением Resale — доской объявлений в духе Авито. Можно искать товары, подавать объявления, добавлять в избранное и переписываться с продавцами-ботами.">
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0b;--fg:#e8e8e8;--mut:#8a8a8a;--card:#262626;--ac:#955F9D;--on:#fff;--wall:linear-gradient(160deg,#35223a,#955F9D 60%,#c9a3cf);box-sizing:border-box;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font:15px 'Golos Text',system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{border:0;background:var(--card);border-radius:10px;padding:9px 13px;cursor:pointer}
+input,select,textarea{width:100%;border:1px solid var(--card);background:var(--card);border-radius:10px;padding:10px}
+#area{flex:1;position:relative;min-height:0;background:var(--wall)}
+#desk{display:flex;gap:18px;padding:22px;align-items:flex-start;flex-wrap:wrap}
+.app{background:none;color:var(--on);width:84px;padding:0}
+.app i{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 6px;border-radius:18px;background:#fff3;font:normal 32px sans-serif}
+.app img{display:block;width:68px;height:68px;margin:0 auto 6px;border-radius:18px}
+#win{position:absolute;inset:0;overflow:hidden;display:flex;flex-direction:column;background:var(--bg)}
+@media(min-width:720px){#win{inset:16px 14%;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px #0006}}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 12px;border-bottom:1px solid var(--card)}
+header b{font-weight:800;font-size:20px}
+#body{flex:1;overflow:auto;overscroll-behavior:contain;padding:12px;transition:transform .25s}
+#ptr{position:absolute;left:50%;top:56px;z-index:2;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:var(--bg);box-shadow:0 2px 10px #0006;display:grid;place-items:center;opacity:0;pointer-events:none}
+#ptr:after{content:'';width:20px;height:20px;border-radius:50%;border:3px solid var(--ac);border-top-color:transparent}
+#ptr.spin:after{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+nav{position:relative;z-index:1;background:var(--bg);display:flex;border-top:1px solid var(--card)}
+nav button{flex:1;background:none;font-size:11px;color:var(--mut);padding:8px 0}
+nav .on{color:var(--ac);font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;margin:10px 0}
+.chips button{white-space:nowrap}
+.sel,.pri{background:var(--ac);color:var(--on);font-weight:600}
+#grid,.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px;margin-top:10px}
+.it{background:none;padding:0;text-align:left;border-radius:0;align-self:start}
+.pic{position:relative;display:grid;place-items:center;aspect-ratio:4/3;background:var(--card);border-radius:12px;font-size:13px;color:var(--mut);overflow:hidden;margin-bottom:5px}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.big{max-width:460px}
+.price{font-weight:800;display:block}
+small{color:var(--mut);display:block}
+.row{display:flex;gap:8px;margin:10px 0;flex-wrap:wrap}
+form{display:grid;gap:10px;max-width:480px}
+.line{display:block;width:100%;text-align:left;margin-bottom:8px}
+.m{background:var(--card);padding:9px 12px;border-radius:14px;margin:6px 0;width:fit-content;max-width:80%;overflow-wrap:anywhere}
+.m.me{background:var(--ac);color:var(--on);margin-left:auto}
+footer{display:flex;background:var(--card)}
+footer button{flex:1;height:48px;background:none;display:grid;place-items:center;font-size:32px;padding:0}
+.sq,.ci{width:18px;height:18px;border:2px solid;border-radius:4px}.ci{border-radius:50%}
+#clock{position:absolute;top:8px;right:14px;color:var(--on)}
+#rec{position:absolute;inset:0;z-index:5;background:#000a;backdrop-filter:blur(8px);color:#fff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:20px}
+.cards{display:flex;gap:16px;width:100%;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 19%}
+.rc{flex:none;scroll-snap-align:center;touch-action:pan-x;cursor:pointer}
+.rc>b{display:flex;align-items:center;gap:10px;margin:0 0 10px 12px}.rc>b i{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:#fff;font-style:normal;overflow:hidden}.rc>b img{width:100%}
+.pv{position:relative;overflow:hidden;border-radius:22px;background:var(--bg);color:var(--fg)}
+.pv>div{position:absolute;top:0;left:0;display:flex;flex-direction:column;transform-origin:0 0;pointer-events:none}
+.xall{width:64px;height:64px;flex:none;border-radius:50%;background:#333c;color:#fff;font-size:26px}
+.top{display:flex;gap:6px;margin:-12px -12px 0;padding:6px;position:sticky;top:-12px;background:var(--bg);z-index:3}.top i{flex:1}.top button{background:none;font-size:26px;padding:6px 12px}.top svg{width:24px;height:24px;vertical-align:middle;fill:currentColor}
+.dot{position:relative}.dot:after{content:'';position:absolute;top:6px;right:8px;width:9px;height:9px;border-radius:50%;background:#f4454e}
+.hero{position:relative}.pic.big{max-width:none;margin:0 -12px;border-radius:0;aspect-ratio:1.3;background:#2e2e2e}.pic.big img{object-fit:contain}.gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}.big .gal img{position:static;flex:0 0 100%;width:100%;height:100%;min-width:0;scroll-snap-align:center}
+.sim{position:absolute;left:4px;bottom:14px;background:#111c;font-weight:800}#cnt{position:absolute;bottom:20px;left:50%;transform:translateX(-50%);color:#fff;text-shadow:0 0 4px #000}
+h1{font-size:34px;margin:14px 0 6px}mark{background:#ef3124;color:#000;font-weight:800;padding:2px 8px;border-radius:4px}.rate{background:#04c75a;color:#fff;padding:4px 10px;border-radius:9px}.rt{color:#3ee07a}
+.kv{margin:9px 0}.kv span{color:var(--mut)}.cut{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.link{background:none;color:#1b9be0;padding:0}
+.buy{position:sticky;bottom:-12px;display:flex;gap:10px;margin:12px -12px -12px;padding:10px;background:var(--bg)}.buy button{flex:1;border-radius:20px;padding:16px 6px}
+nav svg{display:block;width:26px;height:26px;margin:0 auto 3px;fill:#6a6a6a}nav button.on{color:var(--fg)}nav .on svg{fill:var(--ac)}
+.of{background:var(--card);border-radius:14px;padding:12px;margin:10px 0}.of input,.of button:not(.pri){background:var(--bg)}.of .row input{flex:1;width:auto;min-width:0}
+.toast[data-a]{pointer-events:auto!important;cursor:pointer}
+.olog{flex:1;padding:8px 0;display:flex;flex-direction:column}.obar{position:sticky;bottom:0;background:#0b0b0b;margin:0 -10px;padding:0 10px}.obar .bar input#text{padding:12px 18px}
+body.kb footer{display:none}.obar .row{margin:6px 0 0}.obar .row button{flex:1}
+.toast{position:absolute;top:10px;left:12px;right:12px;z-index:9;background:var(--ac);color:#fff;padding:12px;border-radius:14px;pointer-events:none}
+.bc{background:linear-gradient(135deg,var(--ac),#35223a);border-radius:20px;padding:18px}.bc b{display:block;font-size:32px;margin:8px 0}
+details{background:var(--card);border-radius:14px;padding:14px;margin:10px 0}summary{font-weight:700;cursor:pointer}details form{margin-top:12px}details input,details select{background:var(--bg)}
+#body.chat{display:flex;flex-direction:column;padding:10px 10px 0;background:radial-gradient(circle at 20% 15%,#955F9D55,transparent 55%),radial-gradient(circle at 85% 75%,#955F9D33,transparent 55%),#0b0b0b}
+.th{position:sticky;top:0;z-index:3;display:flex;gap:8px}.pill{display:flex;align-items:center;min-height:52px;border-radius:30px;background:#1d1d1f}.pill button,.pill label{background:none;font-size:24px;padding:8px 12px;cursor:pointer}button.rnd{width:52px;font-size:24px;justify-content:center}
+.who{flex:1;min-width:0;gap:10px;padding:4px 12px 4px 4px}.who i,.empty i{display:grid;place-items:center;width:44px;height:44px;flex:none;border-radius:50%;background:var(--ac);font-style:normal;font-weight:800;font-size:20px}.who span{min-width:0}.who b,.who small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#find{margin-top:8px}#msgs{flex:1;padding:8px 0;display:flex;flex-direction:column}.m.me{align-self:flex-end}.m img{display:block;max-width:100%;border-radius:8px}
+.empty{margin:auto;max-width:300px;padding:20px;border-radius:24px;background:#80808055;backdrop-filter:blur(10px)}.empty i{margin:0 auto;width:72px;height:72px;font-size:32px}.empty p{text-align:center}.empty ul{margin:0;padding-left:20px;font-weight:600}.empty li{margin:10px 0}
+.bar.bar{position:sticky;bottom:0;display:flex;gap:8px;padding:8px 0 10px;max-width:none}.bar .pill{flex:1;min-width:0}.bar input#text{flex:1;min-width:0;border:0;background:none;padding:10px 0;outline:0}.bar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;vertical-align:middle}.go{width:52px;height:52px;flex:none;border-radius:50%;background:var(--ac);padding:0}
+</style>
+</head>
+<body>
+<div id="area">
+<span id="clock"></span>
+<div id="desk">
+<button class="app main" data-a="open" data-v="resale"><img src="data:image/png;base64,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" alt="">Resale</button>
+<button class="app" data-a="open" data-v="bank"><i>🏦</i>Банк</button>
+<button class="app" data-a="open" data-v="notes"><i>📝</i>Заметки</button>
+<button class="app" data-a="wall"><i>🎨</i>Обои</button>
+</div>
+<section id="win" hidden>
+<header><b id="wt"></b><span><button data-a="refresh" aria-label="Обновить">⟳</button> <button data-a="close" aria-label="Закрыть">✕</button></span></header>
+<div id="ptr"></div>
+<div id="body"></div>
+<nav id="nav"></nav>
+</section>
+<div id="rec" hidden></div>
+</div>
+<footer><button data-a="recents" aria-label="Открытые приложения"><i class="sq"></i></button><button data-a="home" aria-label="Рабочий стол"><i class="ci"></i></button><button data-a="nav" aria-label="Назад">‹</button></footer>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CATS=['Электроника','Транспорт','Одежда','Для дома','Хобби','Музыка','Спорт','Детское','Животные','Недвижимость','Услуги','Дача и ремонт'],ICON=['📱','🚗','👕','🛋️','🎨','🎸','⚽','🧸','🐾','🏠','🛠️','🌱'];
+const A=(id,title,price,cat,city,desc,icon,seller)=>({id,title,price,cat,city,desc,icon,seller});
+let S={fav:[],chats:{},note:'',wall:0,ads:[],kept:[],cart:[],orders:[]},limit=40,pos=0,found=[];
+const BASE=[
+A(1,'Смартфон, 128 ГБ',18500,0,'Москва','Состояние отличное, полный комплект.','📱','Алексей'),
+A(2,'Горный велосипед',14000,1,'Казань','21 скорость, недавно прошёл обслуживание.','🚲','Марат'),
+A(3,'Кроссовки, 42 размер',3200,2,'Санкт-Петербург','Надевал пару раз, не подошёл размер.','👟','Илья'),
+A(4,'Диван раскладной',9000,3,'Москва','Самовывоз. Есть небольшая потёртость.','🛋️','Ольга'),
+A(5,'Акустическая гитара',5500,4,'Екатеринбург','Чехол в подарок.','🎸','Денис'),
+A(6,'Игровая приставка',23000,0,'Новосибирск','Два геймпада, всё работает.','🎮','Кирилл')];
+const ITEMS=[
+'Смартфон,📱,20000,Samsung/Xiaomi/Apple/Honor;Ноутбук,💻,40000,Asus/Lenovo/HP/Acer;Телевизор,📺,25000,LG/Sony/Haier;Наушники,🎧,4000,JBL/Sony/Marshall;Игровая приставка,🎮,25000,PlayStation/Xbox/Nintendo;Фотоаппарат,📷,30000,Canon/Nikon;Умные часы,⌚,8000,Apple/Huawei/Amazfit;Монитор,🖥️,12000,Dell/AOC;Колонка,🔊,5000,JBL/Яндекс/Sber',
+'Автомобиль,🚗,900000,Lada/Kia/Toyota/Hyundai/BMW;Мотоцикл,🏍️,250000,Honda/Yamaha/Kawasaki;Скутер,🛵,60000,Honda/Racer;Велосипед,🚲,15000,Stels/Forward/Merida;Электросамокат,🛴,22000,Xiaomi/Kugoo;Лодка ПВХ,🚤,40000;Комплект шин,🛞,14000,Michelin/Nokian/Cordiant;Грузовик,🚚,1800000,ГАЗ/КамАЗ',
+'Куртка,🧥,5000,Columbia/Zara/Adidas;Кроссовки,👟,4500,Nike/Adidas/Puma;Платье,👗,2500,Zara/H&M/Befree;Джинсы,👖,2000,Levi’s/Gloria Jeans;Футболка,👕,900,Nike/Uniqlo;Сумка,👜,3500,Guess/Furla;Сапоги,👢,4000;Шапка,🧢,700;Костюм,🤵,7000',
+'Диван,🛋️,15000;Кровать,🛏️,12000;Стул,🪑,1500,IKEA;Холодильник,🧊,20000,Indesit/Bosch/Атлант;Стиральная машина,🧺,14000,LG/Candy/Beko;Микроволновка,♨️,4000,Samsung/Redmond;Пылесос,🧹,6000,Dyson/Xiaomi/Philips;Лампа,💡,1200;Зеркало,🪞,2500;Набор посуды,🍽️,3000',
+'Набор книг,📚,1500;Настольная игра,🎲,1800;Конструктор,🧱,3500,LEGO;Коллекционные монеты,🪙,5000;Удочка,🎣,2500,Shimano/Daiwa;Мольберт,🖼️,2000;Палатка,⛺,6000;Телескоп,🔭,9000;Швейная машинка,🧵,8000,Janome/Singer;Самовар,🫖,4000',
+'Акустическая гитара,🎸,7000,Yamaha/Fender/Flight;Электрогитара,🎸,18000,Fender/Ibanez/Gibson;Скрипка,🎻,9000,Cremona/Brahner;Пианино,🎹,30000,Yamaha/Красный Октябрь;Синтезатор,🎹,12000,Casio/Yamaha;Барабанная установка,🥁,35000,Mapex/Pearl;Саксофон,🎷,45000,Yamaha/Conn;Труба,🎺,15000;Баян,🪗,14000,Тула/Юпитер;Микрофон,🎤,4000,Shure/BM',
+'Гантели,🏋️,3000;Беговая дорожка,🏃,25000;Лыжи,🎿,6000,Fischer/Atomic;Сноуборд,🏂,12000,Burton;Коньки,⛸️,2500,Bauer/CCM;Футбольный мяч,⚽,1500,Adidas/Select;Боксёрские перчатки,🥊,2500,Everlast;Теннисная ракетка,🎾,4000,Wilson/Head',
+'Коляска,👶,12000,Cybex/Anex;Автокресло,💺,6000,Britax/Siger;Детская кроватка,🛏️,5000;Плюшевый мишка,🧸,600;Детский велосипед,🚲,4000,Stels;Комбинезон,🧥,1800,Reima/Kerry;Школьный рюкзак,🎒,2000;Стульчик для кормления,🍼,3000',
+'Котята в добрые руки,🐈,0;Щенок,🐕,15000,корги/шпица/лабрадора;Попугай,🦜,3000;Аквариум,🐠,4000;Клетка для грызунов,🐹,1500;Лежанка для питомца,🐾,1200;Декоративный кролик,🐇,2000',
+'Квартира-студия,🏢,4500000;Двухкомнатная квартира,🏢,8000000;Комната в аренду,🚪,15000;Квартира в аренду,🔑,35000;Дом с участком,🏡,6500000;Гараж,🚘,400000;Земельный участок,🌳,900000',
+'Ремонт телефонов,🔧,1000;Репетитор по математике,📐,1200;Грузоперевозки,🚛,1500;Уборка квартир,🧽,2500;Фотограф на праздник,📸,5000;Ремонт квартир,🛠️,5000;Стрижка на дому,💇,800;Настройка компьютера,🖱️,1000;Уроки гитары,🎼,1000',
+'Дрель,🪛,3500,Bosch/Makita;Газонокосилка,🌿,9000;Мангал,🔥,3000;Саженцы,🌱,500;Теплица,🏕️,20000;Лестница,🪜,3000;Бензопила,🪚,8000,Stihl/Husqvarna;Краска,🪣,900;Набор инструментов,🧰,4500'
+].map(s=>s.split(';'));
+const DESC={0:['Состояние отличное, всё в порядке.','Пользовались мало, продаю за ненадобностью.','Не пригодилось, отдаю дешевле магазина.','Есть следы использования. Возможен торг.','Срочно в связи с переездом.'],8:['Пишите, всё расскажу.','Только в заботливые руки.'],9:['Собственник, без комиссии.','Хороший район, рядом остановка.'],10:['Опыт больше 5 лет.','Работаю без выходных, выезжаю по городу.']};
+const CITY='Москва,Санкт-Петербург,Казань,Екатеринбург,Новосибирск,Краснодар,Самара,Уфа,Сочи,Омск,Пермь,Воронеж,Ростов-на-Дону,Челябинск'.split(',');
+const NAMES='Анна,Иван,Мария,Дмитрий,Олег,Света,Руслан,Катя,Павел,Тимур,Юля,Артём,Наиля,Сергей'.split(',');
+let seed=1+Math.floor(Math.random()*2147483646);const rnd=n=>(seed=seed*48271%2147483647)%n,pick=x=>x[rnd(x.length)];
+const EN=[
+'Smartphone,Laptop,Television set,Headphones,Video game console,Digital camera,Smartwatch,Computer monitor,Loudspeaker',
+'Car,Motorcycle,Scooter (motorcycle),Bicycle,Motorized scooter,Inflatable boat,Tire,Truck',
+'Jacket,Sneakers,Dress,Jeans,T-shirt,Handbag,Boot,Knit cap,Suit',
+'Couch,Bed,Chair,Refrigerator,Washing machine,Microwave oven,Vacuum cleaner,Balanced-arm lamp,Mirror,Tableware',
+'Book,Board game,Lego,Coin collecting,Fishing rod,Easel,Tent,Telescope,Sewing machine,Samovar',
+'Acoustic guitar,Electric guitar,Violin,Upright piano,Synthesizer,Drum kit,Saxophone,Trumpet,Bayan (accordion),Microphone',
+'Dumbbell,Treadmill,Ski,Snowboard,Ice skate,Ball (association football),Boxing glove,Racket (sports equipment)',
+'Baby transport,Child safety seat,Infant bed,Teddy bear,Training wheels,Snowsuit,Backpack,High chair',
+'Kitten,Puppy,Parrot,Aquarium,Cage,Dog bed,Domestic rabbit',
+'Studio apartment,Apartment,Bedroom,Living room,House,Garage (residential),Meadow',
+'Mobile phone,Tutor,Moving company,Cleaner,Photographer,Renovation,Hairdresser,Computer repair technician,Guitar',
+'Drill,Lawn mower,Barbecue grill,Seedling,Greenhouse,Ladder,Chainsaw,Paint,Toolbox'
+].map(s=>s.split(','));
+['smartphone','mountain bike','sneakers','sofa','acoustic guitar','video game console'].forEach((k,i)=>Object.assign(BASE[i],{kw:k,b:'',v:0}));
+const M={'Samsung Smartphone':'Samsung Galaxy S23','Xiaomi Smartphone':'Xiaomi 13','Apple Smartphone':'IPhone 14|iPhone 14','Lenovo Laptop':'ThinkPad','PlayStation Video game console':'PlayStation 5','Xbox Video game console':'Xbox Series X and Series S|Xbox Series X','Nintendo Video game console':'Nintendo Switch','Apple Smartwatch':'Apple Watch','Lada Car':'Lada Vesta','Kia Car':'Kia Rio','Toyota Car':'Toyota Camry','Hyundai Car':'Hyundai Accent','BMW Car':'BMW 3 Series','Honda Motorcycle':'Honda CBR600RR','Yamaha Motorcycle':'Yamaha YZF-R1','Kawasaki Motorcycle':'Kawasaki Ninja 650','ГАЗ Truck':'GAZelle|ГАЗель','Fender Electric guitar':'Fender Stratocaster','Gibson Electric guitar':'Gibson Les Paul','корги Puppy':'Pembroke Welsh Corgi|корги','шпица Puppy':'German Spitz|шпица','лабрадора Puppy':'Labrador Retriever|лабрадора'};
+const SUF={8:'срочно,с доставкой,пишите в чат',9:'от собственника,рядом с метро,срочно,торг',10:'выезд на дом,недорого,с гарантией,без выходных'};
+function gen(){BASE.length=0;const base=rnd(1e8)*10000,seen=new Set,used={};
+for(let i=0,n=0;n<1200&&i<40000;i++){const c=i%12,j=rnd(ITEMS[c].length),[t,ic,p,br]=ITEMS[c][j].split(','),m=br?pick(br.split('/')):'',s=pick(['',...(SUF[c]||'самовывоз,с чеком,полный комплект,в коробке,в идеале,торг,срочно,из личных рук,возможен обмен,отдам сегодня,без царапин,почти даром').split(',')]),x=M[m+' '+EN[c][j]],[art,shown]=x?x.split('|'):[EN[c][j]],title=t+(x?' '+(shown||art):'')+(s?', '+s:'');
+if(seen.has(title))continue;seen.add(title);
+const kw=art,v=used[kw]=(used[kw]||0)+1;
+BASE.push({...A(base+n++,title,+p?+(p*(50+rnd(100))/100).toPrecision(2):0,c,pick(CITY),pick(DESC[c]||DESC[0]),ic,pick(NAMES)),kw,v})}}
+gen();
+try{Object.assign(S,JSON.parse(localStorage.getItem('resale'))||{})}catch(e){}
+S.ads=S.ads.filter(a=>a.mine);
+const save=()=>{try{localStorage.setItem('resale',JSON.stringify(S));return true}catch(e){return false}};
+let app,tab='feed',view,q='',cat=-1,sort='new',photo='';
+const rub=n=>n?n.toLocaleString('ru-RU')+' ₽':'Бесплатно';
+const all=()=>[...S.ads,...BASE];
+const ad=id=>all().find(a=>a.id==id)||S.kept.find(a=>a.id==id);
+S.fav=S.fav.filter(id=>ad(id));for(const id in S.chats)if(!ad(id))delete S.chats[id];
+const pic=(a,c='')=>`<span class="pic ${c}" ${!a.img&&a.kw?`data-id="${a.id}"`:''}>${a.img?`<img src="${esc(a.img)}" alt="">`:'Нет фото'}</span>`;
+const card=a=>`<button class="it" data-a="ad" data-v="${a.id}">${pic(a)}<span class="price">${rub(a.price)}</span>${esc(a.title)}<small>${S.fav.includes(a.id)?'❤️ ':''}${a.sold?'Продано':esc(a.city)}</small></button>`;
+const list=(arr,empty)=>arr.length?arr.map(card).join(''):`<p>${empty}</p>`;
+function grid(){
+const r=all().filter(a=>!a.sold&&(cat<0||a.cat==cat)&&(a.title+' '+a.city).toLowerCase().includes(q.toLowerCase()));
+r.sort((a,b)=>sort=='new'?b.id-a.id:sort=='up'?a.price-b.price:b.price-a.price);
+$('#grid').innerHTML=list(r.slice(0,limit),'Ничего не нашлось. Измените запрос или категорию.');
+$('#count').textContent='Найдено: '+r.length;found=r}
+const msgs=id=>{const m=$('#win #msgs');if(m&&view&&view.id==id){m.innerHTML=((S.chats[id]||[]).map(x=>`<div class="m ${x.me?'me':''}">${x.img?`<img src="${esc(x.img)}" alt="Фото">`:esc(x.t)}</div>`).join('')||`<div class="empty"><i>${esc(ad(id).seller[0])}</i><p>Здесь пока нет сообщений</p></div>`)+(typing.has(+id)?'<div class="m">печатает…</div>':'');$('#body').scrollTop=1e6}};
+function render(){
+$('#area').style.background=['var(--wall)','linear-gradient(#0f766e,#0c4a6e)','linear-gradient(#be185d,#4c1d95)'][S.wall];
+$('#win').hidden=!app;if(!app)return;
+$('header').hidden=!!(app=='resale'&&view);$('#body').className=app=='resale'&&view&&view.chat?'chat':'';
+const B=$('#body'),N=$('#nav');
+$('#wt').textContent=app=='notes'?'Заметки':'Resale';N.hidden=app!='resale'||!!view;
+if(app=='bank'){$('#wt').textContent='Resale Банк';B.innerHTML=bankView();return}
+if(app=='notes'){B.innerHTML='<textarea id="note" rows="14" placeholder="Пишите здесь"></textarea>';$('#note').value=S.note;return}
+N.innerHTML=[['feed','Поиск','<path d="M10 3a7 7 0 104.2 12.6l5 5 1.4-1.4-5-5A7 7 0 0010 3zm0 2.5a4.500 4.500 0 110 9 4.500 4.500 0 010-9z"/>'],['fav','Избранное','<path d="M12 21L4 13C1 10 2 4 7 4c2 0 4 1 5 3 1-2 3-3 5-3 5 0 6 6 3 9z"/>'],['me','Объявления','<path d="M3 3h15v9H3zM3 14h10v2H3zM3 18h8v2H3zM17 14h2v3h3v2h-3v3h-2v-3h-3v-2h3z"/>'],['chats','Сообщения','<path d="M12 3c-6 0-9 3-9 8 0 3 1 4 2 5l-1 5 5-2h3c6 0 9-3 9-8s-3-8-9-8z"/>'],['prof','Профиль','<circle cx="12" cy="8" r="5"/><path d="M3 21c0-6 4-7 9-7s9 1 9 7z"/>']].map(t=>`<button data-a="tab" data-v="${t[0]}" class="${tab==t[0]||tab=='new'&&t[0]=='me'?'on':''}"><svg viewBox="0 0 24 24">${t[2]}</svg>${t[1]}</button>`).join('');
+const back='<button data-a="back">← Назад</button>';
+if(view){const a=ad(view.id);
+if(view.offer){offerChat(B);return}
+if(view.chat){B.innerHTML=`<div class="th"><button class="pill rnd" data-a="back" aria-label="Назад">←</button><div class="pill who"><i>${esc(a.seller[0])}</i><span><b>${esc(a.seller)}</b><small>${esc(a.title)} · ${rub(a.price)}</small></span></div><div class="pill"><button data-a="find" aria-label="Поиск">⌕</button><button data-a="clear" aria-label="Очистить чат">⋮</button></div></div><input id="find" type="search" placeholder="Поиск по чату" hidden><div id="msgs"></div><form id="send" class="bar"><div class="pill"><button type="button" data-a="smile" aria-label="Смайлик">☺</button><input id="text" placeholder="Сообщение" autocomplete="off" required><label aria-label="Прикрепить фото"><svg viewBox="0 0 24 24"><path d="M8 12l7-7a3.500 3.500 0 015 5l-9 9a5 5 0 01-7-7l8-8"/></svg><input id="clip" type="file" accept="image/*" hidden></label></div><button class="go" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M4 12l16-8-6 17-3-7z"/></svg></button></form>`;msgs(a.id)}
+else B.innerHTML=detail(a);return}
+if(tab=='feed'){B.innerHTML=`<input id="q" type="search" placeholder="Поиск по объявлениям и городам" value="${esc(q)}"><div class="chips">${['Все',...CATS].map((c,i)=>`<button data-a="cat" data-v="${i-1}" class="${cat==i-1?'sel':''}">${c}</button>`).join('')}</div><select id="sort"><option value="new">Сначала новые</option><option value="up">Дешевле</option><option value="down">Дороже</option></select><small id="count"></small><div id="grid"></div>`;$('#sort').value=sort;grid();$('.chips .sel').scrollIntoView({block:'nearest',inline:'center'})}
+if(tab=='fav')B.innerHTML=`<div id="grid">${list(S.kept.filter(a=>S.fav.includes(a.id)),'Здесь будут объявления, отмеченные сердечком.')}</div>`;
+if(tab=='me')B.innerHTML=`<h3>Мои объявления</h3><button class="pri" data-a="tab" data-v="new">+ Подать объявление</button><div id="grid">${list(S.ads.filter(a=>a.mine),'Пока пусто. Нажмите «Подать объявление», чтобы продать что-нибудь.')}</div>`;
+if(tab=='prof')B.innerHTML=`<h3>Профиль</h3><small>Мои объявления: ${S.ads.length}</small><h3>Корзина</h3><div class="g">${list(S.kept.filter(a=>S.cart.includes(a.id)),'Корзина пуста.')}</div>${inv()}`;
+if(tab=='chats')B.innerHTML=offersView()+'<h3>Продавцы</h3>'+Object.keys(S.chats).map(id=>{const a=ad(id),m=S.chats[id].at(-1);return `<button class="line" data-a="openchat" data-v="${id}"><b>${esc(a.seller)}: ${esc(a.title)}</b><small>${esc(m.t)}</small></button>`}).join('')||'<p>Чатов пока нет. Напишите продавцу из объявления.</p>';
+if(tab=='new'){photo='';B.innerHTML=`<form id="add"><input name="title" placeholder="Название" required maxlength="60"><input name="price" type="number" min="0" placeholder="Цена, ₽" required><select name="cat">${CATS.map((c,i)=>`<option value="${i}">${c}</option>`).join('')}</select><input name="city" placeholder="Город" required><textarea name="desc" rows="4" placeholder="Описание"></textarea><label>Фото (по желанию)<input id="file" type="file" accept="image/*"></label><button class="pri">Опубликовать</button></form>`}
+}
+document.addEventListener('click',e=>{
+const b=e.target.closest('[data-a]');if(!b)return;
+let a=b.dataset.a;const v=b.dataset.v,c=view&&ad(view.id),R=$('#rec');
+if(a=='recents'){grab();R.hidden=!R.hidden;drawRec();return}
+if(a=='home'){grab();R.hidden=true;app=null;render();return}
+if(a=='killall'){[...recent].forEach(drop);R.hidden=true;return}
+if(a=='nav'){grab();if(!R.hidden){R.hidden=true;return}
+if(app=='resale'&&view)a='back';else{if(app=='resale'&&tab!='feed')tab='feed';else app=null;render();return}}
+if(a=='refresh'){gen();limit=40;view=null;render();$('#body').scrollTop=0;return}
+if(a=='open'){app=v;R.hidden=true;S.recent=recent=[v,...recent.filter(x=>x!=v)]}
+if(a=='close'){grab();app=null}
+if(a=='wall')S.wall=(S.wall+1)%3;
+if(a=='tab'){tab=v;view=null}
+if(a=='cat'){cat=+v;limit=40}
+if(a=='ad'){if(!view)pos=$('#body').scrollTop;view={id:+v}}
+if(a=='openchat')view={id:+v,chat:true};
+if(['chat','fav','cart','buy'].includes(a)&&!S.kept.some(x=>x.id==c.id))S.kept.push(c);
+if(a=='chat')view.chat=true;
+if(a=='back')view=view.chat&&tab!='chats'?{id:view.id}:null;
+if(a=='cart')S.cart=S.cart.includes(c.id)?S.cart.filter(x=>x!=c.id):[...S.cart,c.id];
+if(a=='buy'&&!S.orders.includes(c.id)){if(S.bank.bal<c.price){b.textContent='Не хватает денег';return}money(-c.price,'Покупка: '+c.title);S.orders.push(c.id);S.cart=S.cart.filter(x=>x!=c.id)}
+if(a=='opencart'){view=null;tab='prof'}
+if(a=='share'){try{navigator.clipboard.writeText(c.title+' — '+rub(c.price)).catch(()=>{})}catch(e){}b.textContent='✓';return}
+if(a=='sim'){$('#sim').scrollIntoView({behavior:'smooth'});return}
+if(a=='more'){b.textContent=$('#desc').classList.toggle('cut')?'Читать далее':'Свернуть';return}
+if(a=='find'){const f=$('#win #find');f.hidden=!f.hidden;f.value='';msgs(view.id);if(!f.hidden)f.focus();return}
+if(a=='smile'){const t=$('#win #text');t.value+='🙂';t.focus();return}
+if(a=='clear'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Очистить?';return}delete S.chats[c.id];if(S.talk)delete S.talk[c.id]}
+if(a=='undep'){const s=S.bank.dep;S.bank.dep=0;money(s,'Снятие вклада')}
+if(a=='pay'||a=='payall'){const d=S.bank.debts[+v],s=a=='pay'?Math.min(d.step,d.left):d.left;if(S.bank.bal<s)bmsg='Не хватает денег.';else{d.left-=s;money(-s,'Погашение: '+d.name);if(d.left<=0)S.bank.debts.splice(+v,1);bmsg='Платёж принят.'}}
+if(a=='acc'||a=='dec'){const o=S.offers.find(x=>x.id==v);if(o){if(a=='acc')accept(o);else S.offers=S.offers.filter(x=>x!=o)}}
+if(a=='openoffer'){const o=S.offers.find(x=>x.id==v);if(!o)return;$('#rec').hidden=true;app='resale';tab='chats';view={id:o.ad,chat:true,offer:o.id};S.recent=recent=['resale',...recent.filter(x=>x!='resale')]}
+if(a=='phone'){b.textContent='+7 900 000-00-0'+c.id%10;return}
+if(a=='fav')S.fav=S.fav.includes(c.id)?S.fav.filter(x=>x!=c.id):[...S.fav,c.id];
+if(a=='sold')c.sold=!c.sold;
+if(a=='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно удалить?';return}S.ads=S.ads.filter(x=>x!=c);if(c.from&&!c.sold)S.orders.push(c.from);S.fav=S.fav.filter(x=>x!=c.id);view=null}
+save();render();if(a=='ad')$('#body').scrollTop=0;if(a=='back'&&!view)$('#body').scrollTop=pos});
+document.addEventListener('input',e=>{const t=e.target;
+if(t.id=='q'){q=t.value;limit=40;grid()}
+if(t.id=='sort'){sort=t.value;limit=40;grid()}
+if(t.id=='note'){S.note=t.value;save()}});
+document.addEventListener('change',e=>{
+if(e.target.id!='file'||!e.target.files[0])return;
+const i=new Image(),u=URL.createObjectURL(e.target.files[0]);
+i.onload=()=>{const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);photo=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u)};
+i.src=u});
+document.addEventListener('submit',e=>{e.preventDefault();
+if(e.target.dataset.bank){bankSubmit(e.target);return}
+if(e.target.dataset.sell){sell(e.target);return}
+if(e.target.dataset.counter){counter(e.target);$('#win #text')?.focus();return}
+if(e.target.id=='add'){const f=Object.fromEntries(new FormData(e.target)),id=Date.now();
+S.ads.push({id,title:f.title,price:+f.price,cat:+f.cat,city:f.city,desc:f.desc,icon:ICON[f.cat],img:photo,seller:'Вы',mine:true});
+tab='me';view={id};save();render()}
+if(e.target.id=='send'){const id=view.id,t=$('#text').value.trim();if(!t)return;
+(S.chats[id]||=[]).push({me:1,t});$('#text').value='';save();msgs(id);
+const r=answer(ad(id),t);save();if(!r)return;typing.add(id);msgs(id);
+setTimeout(()=>{typing.delete(id);if(!S.chats[id])return;S.chats[id].push({t:r});save();msgs(id)},900+r.length*30)}});
+let recent=S.recent||[];const TITLES={resale:'Resale',notes:'Заметки',bank:'Банк'};
+S.bank||={bal:10000,debts:[],dep:0,hist:[]};
+if(S.bank.dep)S.bank.dep=Math.round(S.bank.dep*1.01);
+let bmsg='';
+const money=(n,t)=>{S.bank.bal+=n;S.bank.hist=[{n,t},...S.bank.hist].slice(0,30);save()};
+function bankView(){const k=S.bank,f=(id,title,body,btn)=>`<details><summary>${title}</summary><form data-bank="${id}">${body}<button class="pri">${btn}</button></form></details>`,sum=(min,max)=>`<input name="sum" type="number" min="${min}" max="${max}" placeholder="Сумма, ₽" required>`;
+return `<div class="bc">Карта •• 2026 · игровые деньги<b>${k.bal.toLocaleString('ru-RU')} ₽</b>Вклад: ${k.dep.toLocaleString('ru-RU')} ₽</div><p>${esc(bmsg)}</p>`
++f('send','Перевод по номеру (предоплата)','<input name="tel" type="tel" placeholder="Номер получателя" required><input name="note" placeholder="Комментарий">'+sum(1,1e7),'Перевести')
++f('loan','Кредит, 22% годовых',sum(5000,300000)+'<select name="n"><option value="6">6 месяцев</option><option value="12">12 месяцев</option><option value="24">24 месяца</option></select>','Взять кредит')
++f('micro','Микрозайм на 30 дней, 0,8% в день','<small>Дорого: вернуть придётся на 24% больше.</small>'+sum(1000,30000),'Взять займ')
++f('dep','Положить на вклад','<small>+1% при каждом запуске игры.</small>'+sum(1,1e7),'Положить')
++(k.dep?'<button data-a="undep">Снять весь вклад</button>':'')
++'<h3>Долги</h3>'+(k.debts.map((d,i)=>`<div class="kv"><b>${d.name}</b><small>Осталось ${rub(d.left)}, платёж ${rub(Math.min(d.step,d.left))}</small><div class="row"><button data-a="pay" data-v="${i}">Внести платёж</button><button data-a="payall" data-v="${i}">Погасить всё</button></div></div>`).join('')||'<p>Долгов нет.</p>')
++'<h3>История</h3>'+(k.hist.map(h=>`<p class="kv">${h.n>0?'+':'−'}${Math.abs(h.n).toLocaleString('ru-RU')} ₽<small>${esc(h.t)} · игра</small></p>`).join('')||'<p>Операций пока нет.</p>')}
+function bankSubmit(form){const d=Object.fromEntries(new FormData(form)),k=S.bank,s=Math.floor(+d.sum),t=form.dataset.bank;
+if(!(s>0))return;
+if((t=='send'||t=='dep')&&s>k.bal)bmsg='Не хватает денег.';
+else if(t=='send'){money(-s,'Перевод на '+d.tel+(d.note?', '+d.note:''));bmsg='Переведено (игровые деньги).'}
+else if(t=='dep'){k.dep+=s;money(-s,'На вклад');bmsg='Вклад пополнен.'}
+else{if(k.debts.reduce((x,y)=>x+y.left,0)+s>500000)bmsg='Отказ: слишком большой долг.';
+else{const n=t=='loan'?+d.n:1,r=.22/12,step=t=='loan'?Math.ceil(s*r/(1-(1+r)**-n)):Math.ceil(s*1.24),total=step*n,name=t=='loan'?'Кредит':'Микрозайм';k.debts.push({name,left:total,step});money(s,name);bmsg=`${name} выдан. Всего вернуть ${rub(total)}.`}}
+save();render()}
+const snap={};
+const grab=()=>{if(!app)return;const n=$('#win #note');if(n)n.textContent=n.value;snap[app]=$('#win').innerHTML};
+const drawRec=()=>{const W=$('#area').clientWidth,H=$('#area').clientHeight,k=.62;
+$('#rec').innerHTML=recent.length?`<div class="cards">${recent.map(x=>`<div class="rc" data-a="open" data-v="${x}"><b><i>${x=='resale'?`<img src="${$('.app img').src}" alt="">`:x=='bank'?'🏦':'📝'}</i>${TITLES[x]}</b><div class="pv" style="width:${W*k}px;height:${H*k}px"><div style="width:${W}px;height:${H}px;transform:scale(${k})">${snap[x]||`<p style="margin:auto;font-size:28px">${TITLES[x]}</p>`}</div></div></div>`).join('')}</div><button class="xall" data-a="killall" aria-label="Закрыть все">✕</button>`:'<p>Нет открытых приложений</p>'};
+const drop=x=>{S.recent=recent=recent.filter(y=>y!=x);save();delete snap[x];if(x=='resale'){view=null;tab='feed';cat=-1;q=''}if(app==x)app=null;render();drawRec()};
+let sy=0;$('#rec').addEventListener('touchstart',e=>sy=e.touches[0].clientY,{passive:true});
+$('#rec').addEventListener('touchend',e=>{const c=e.target.closest('.rc');if(c&&sy-e.changedTouches[0].clientY>90){e.preventDefault();drop(c.dataset.v)}});
+const rows=x=>x.map(([k,v])=>`<p class="kv"><span>${k}:</span> ${v}</p>`).join('');
+function detail(a){
+const h=a.id%9973,goods=![8,9,10].includes(a.cat),shop=goods&&!a.mine&&a.price>0,cond=['Новое','Отличное','Хорошее','Удовлетворительное'][h%4];
+const phone=!a.mine&&/smartphone|galaxy|iphone|xiaomi 1/i.test(a.kw||''),model=phone&&a.kw.includes(' ')?a.kw.replace('IPhone','iPhone'):'';
+const about=a.mine||!goods?[['Город',esc(a.city)]]:phone?[['Состояние',cond],['Экран',h%3?'Без дефектов':'Царапины'],['Корпус',h%4<3?'Без дефектов':'Сколы, трещины'],['Состояние аккумулятора',80+h%21+' %'],['Камера','Работает'],['Комплект',h%2?'Коробка, Блок зарядки, Провод зарядки':'Провод зарядки']]:[['Состояние',cond],['Комплект',h%2?'Полный':'Без упаковки']];
+const spec=phone?[['Производитель',model.startsWith('iPhone')?'Apple':model.split(' ')[0]||'Другой'],['Модель',model||'Не указана'],['Встроенная память',[64,128,256,512][h%4]+' ГБ'],['SIM-карты','SIM + eSIM']]:[['Категория',CATS[a.cat]],['Продавец',esc(a.seller)]];
+const text=a.mine?esc(a.desc):`Продаю: ${esc(a.title.split(',')[0])}. ${a.desc} ${goods?'Всё проверено, можно посмотреть перед покупкой. Отправлю доставкой или отдам при встрече.':'Отвечаю в сообщениях, подробности расскажу по телефону.'} Город: ${esc(a.city)}.`;
+return `<div class="top"><button data-a="back" aria-label="Назад">←</button><i></i><button data-a="share" aria-label="Поделиться"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M6 12l12-7M6 12l12 7" stroke="currentColor" stroke-width="2"/></svg></button>${a.mine?'':`<button data-a="fav" aria-label="В избранное">${S.fav.includes(a.id)?'♥':'♡'}</button>`}<button data-a="opencart" aria-label="Корзина" class="${S.cart.length?'dot':''}"><svg viewBox="0 0 24 24"><path d="M2 3h3l3 11h11l2-8H7" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></svg></button></div>
+<div class="hero">${pic(a,'big')}<button class="sim" data-a="sim">Похожие</button><span id="cnt"></span></div>
+<h1>${rub(a.price)}</h1>${shop?`<p><mark>до ${Math.min(3000,Math.round(a.price*.05)).toLocaleString('ru-RU')} ₽</mark> кешбэк баллами Resale ›</p>`:''}
+<h3>${esc(a.title)}</h3>
+${shop?`<div class="row"><button>От ${99+h%200} ₽, от ${1+h%3} дн.</button><button>Рассрочка</button><button>${cond}</button></div><p><b class="rate">${(4+h%10/10).toFixed(1).replace('.',',')}</b> <span class="rt">Отзывов о модели: ${12+h%1500}</span></p>`:''}
+<div class="row">${a.mine?`<button class="pri" data-a="sold">${a.sold?'Вернуть в продажу':'Отметить проданным'}</button><button data-a="del">Удалить</button>`:'<button data-a="chat">Написать</button><button data-a="phone">Показать телефон</button>'}</div>
+<h2>${phone?'О смартфоне':goods?'О товаре':'Подробнее'}</h2>${rows(about)}<h2>Характеристики</h2>${rows(spec)}
+<h2>Описание</h2><p id="desc" class="cut">${text}</p><button class="link" data-a="more">Читать далее</button>
+<h2 id="sim">Похожие объявления</h2><div class="g">${list(BASE.filter(x=>x.cat==a.cat&&x.id!=a.id).sort((x,y)=>(y.kw==a.kw)-(x.kw==a.kw)).slice(0,4),'Пока нет.')}</div>
+${shop?`<div class="buy"><button class="pri" data-a="buy">${S.orders.includes(a.id)?'Заказ оформлен ✓':'Купить с доставкой'}</button><button class="pri" data-a="cart">${S.cart.includes(a.id)?'Убрать из корзины':'В корзину'}</button></div>`:''}`}
+const typing=new Set;
+function answer(a,t){
+S.talk||={};const s=S.talk[a.id]||={rude:0,used:[]},q=t.toLowerCase().trim(),has=re=>re.test(q);
+const say=(...x)=>{const f=x.filter(v=>!s.used.includes(v)),l=f.length?f:x,r=l[Math.random()*l.length|0];s.used=[...s.used,r].slice(-12);return r};
+if(s.blocked)return'';
+if(has(/(^|\s)(шлюх|дура|дурак|идиот|туп|лох|мраз|сук|бля|ху[йе]|пизд|[её]б|муда|урод|козел|козёл)/)){if(++s.rude>1){s.blocked=1;return'Всё, заканчиваю разговор. Удачи.'}return say('Давайте без оскорблений, иначе перестану отвечать.','Повежливее, пожалуйста. Я просто продаю вещь.')}
+const tm=q.match(/(?:^|\s)(?:в|к|на)\s*(\d{1,2})(?:[:.](\d\d))?(?![\dа-я])|(\d{1,2})[:.](\d\d)|(\d{1,2})\s*(?=час|вечера|утра|дня)/),
+dm=q.match(/послезавтр|завтр|затвр|сегодня|понедельник|вторник|сред[уа]|четверг|пятниц|суббот|воскресень|выходн/),
+bye=has(/до (завтр|затвр|встреч|свидан|вечера|скорого)|^пока($|[\s!.,])|увидимся/),
+price=has(/за \d{3}|руб|₽|\d\s*(к|тыс)($|[\s?!.,])|\d{4}/);
+if(s.done&&!tm&&(bye||has(/^(ок|да($|[\s,])|хорошо|ладно|спасибо|жду|договорились|ага|угу|супер|отлично|давай)/))){if(bye&&!s.bye){s.bye=1;return'До встречи!'}return''}
+if(!price&&(tm||dm||bye)){
+if(dm)s.day=[['послезавтр','послезавтра'],['завтр','завтра'],['затвр','завтра'],['сегодня','сегодня'],['понедельник','в понедельник'],['вторник','во вторник'],['сред','в среду'],['четверг','в четверг'],['пятниц','в пятницу'],['суббот','в субботу'],['воскресень','в воскресенье'],['выходн','в выходные']].find(x=>dm[0].startsWith(x[0]))[1];
+if(tm){let n=+(tm[1]||tm[3]||tm[5]);if(n<8)n+=12;if(n<24)s.time=n+':'+(tm[2]||tm[4]||'00')}
+if(s.day&&s.time||bye){s.done=1;if(bye)s.bye=1;const w=[s.day,s.time&&'в '+s.time].filter(Boolean).join(' ');return w?`Договорились: ${w}. ${a.city}, у метро. До встречи!`:'До свидания!'}
+if(s.day)return`Хорошо, ${s.day}. Во сколько вам удобно?`;
+if(s.time)return`В ${s.time} подойдёт. В какой день?`}
+const floor=Math.round(a.price*.85/100)*100||a.price,rub2=n=>rub(n);
+if(has(/бесплатн|даром|подар/))return a.price?say(`Бесплатно точно нет. Но до ${rub2(floor)} могу уступить.`,'Даром не отдам, самому деньги нужны.','Хорошая попытка. Предложите свою цену.'):'Да, отдаю бесплатно. Когда сможете забрать?';
+const m=q.replace(/(\d)\s+(?=\d{3})/g,'$1').match(/(\d+)\s*(к|тыс|т(?![а-я]))?/);
+if(a.price&&m&&has(/за \d|дам|отдад|отдаш|предлаг|давайте|руб|₽|^\d/)){const v=m[1]*(m[2]?1000:1);
+if(v>=floor){s.deal=v;return say(`По рукам, ${rub2(v)}. Когда заберёте?`,`Ладно, ${rub2(v)} устроит. Когда вам удобно?`)}
+return v>=a.price*.6?say(`Маловато. Давайте ${rub2(floor)}?`,`За ${rub2(v)} не отдам, а за ${rub2(floor)} забирайте.`):say(`Нет, это слишком мало. Цена ${rub2(a.price)}.`,'Вы серьёзно? Так дёшево не отдам.')}
+if(has(/торг|скид|скин|сниз|сниж|сбав|сброс|дешев|уступ/)&&!has(/фото|видео/))return a.price?say(`Немного уступлю: ${rub2(floor)}.`,`Если заберёте сегодня, отдам за ${rub2(floor)}.`):'Так отдаю бесплатно, куда уж дешевле.';
+if(has(/^(да|ок|окей|хорошо|договорились|беру|ид[её]т|согласен|согласна)($|[\s,!.])/))return say('Отлично! Когда сможете забрать?','Супер, напишите, во сколько вам удобно.');
+if(has(/цен[ауы]($|[^а-я])|сколько (стоит|просите|хотите)|почем/))return `Цена ${rub(a.price)}, но до ${rub(floor)} могу уступить.`;
+if(has(/актуал|ещ[её] прода|в наличии/))return say('Да, ещё актуально!','Актуально, пока никто не забрал.','В наличии. Только сегодня уже двое спрашивали.');
+if(has(/достав|отправ|сдэк|почт/))return say('Могу отправить доставкой, упакую хорошо.','Отправляю после оплаты через сервис доставки.');
+if(has(/где|адрес|встрет|забрать|самовывоз|город|метро/))return say(`Город: ${a.city}. Могу встретиться у метро.`,`Забрать можно в центре, город ${a.city}.`);
+if(has(/когда|во сколько|сегодня|завтра|вечер|утр/))return say('Сегодня после шести удобно?','Могу завтра днём, только напишите заранее.','В выходные свободен весь день, вернее, почти весь.');
+if(has(/состоян|работает|царап|дефект|слом|новы/))return say('Всё работает, есть пара мелких следов.','Состояние хорошее, при встрече всё покажу.','Пользовались аккуратно, не ломалось.');
+if(has(/почему|зачем/))return say('Купили новое, а это лежит без дела.','Переезд, лишнее распродаю.');
+if(has(/фото|видео/))return say('Вечером сниму и скину.','Все фото в объявлении, остальное покажу вживую.');
+if(has(/обмен|поменя/))return say('Обмен не интересует, только продажа.','Смотря на что. Что предлагаете?');
+if(has(/спасибо|благодар/))return say('Пожалуйста!','Не за что, обращайтесь.');
+if(has(/до свидан|^пока/))return say('До свидания!','Всего доброго.');
+if(has(/как дела|как жизнь/))return 'Нормально, спасибо! Что насчёт товара, интересует?';
+if(has(/привет|здрав|добр(ый|ое)|салют|хай/))return say(`Здравствуйте! Да, это ${a.seller}. Интересует «${a.title.split(',')[0]}»?`,'Привет! Спрашивайте.','Добрый день! Слушаю вас.');
+return say('Не совсем понятно. Вы про цену или про состояние?','Можно подробнее?','Хм, а что именно вас интересует?','Если берёте, напишите, когда удобно встретиться.','Что-то я не разберу. Напишите ещё раз?')}
+document.addEventListener('input',e=>{if(e.target.id=='find'){const q=e.target.value.toLowerCase();document.querySelectorAll('#win .m').forEach(m=>m.hidden=!m.textContent.toLowerCase().includes(q))}});
+document.addEventListener('change',e=>{const f=e.target;if(f.id!='clip'||!f.files[0]||!view)return;const id=view.id,i=new Image(),u=URL.createObjectURL(f.files[0]);
+i.onload=()=>{const k=Math.min(1,500/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);
+(S.chats[id]||=[]).push({me:1,t:'Фото',img:c.toDataURL('image/jpeg',.7)});save();msgs(id);
+setTimeout(()=>{if(!S.chats[id])return;S.chats[id].push({t:'Фото получил. Что скажете по объявлению?'});save();msgs(id)},1200)};i.src=u;f.value=''});
+S.offers||=[];
+const any=x=>x[Math.random()*x.length|0];
+const toast=(t,id)=>{const d=document.createElement('div');d.className='toast';d.textContent=t;if(id){d.dataset.a='openoffer';d.dataset.v=id}$('#area').append(d);setTimeout(()=>d.remove(),id?5000:3000)};
+const owned=()=>S.kept.filter(a=>S.orders.includes(a.id));
+const inv=()=>'<h3>Инвентарь</h3>'+(owned().map(a=>`<div class="of"><b>${esc(a.title)}</b><small>Куплено за ${rub(a.price)}. Ваша цена:</small><form data-sell="${a.id}" class="row"><input name="price" type="number" min="1" value="${Math.round(a.price*1.2)||100}" required><button class="pri">Выставить</button></form></div>`).join('')||'<p>Инвентарь пуст.</p>');
+function offersView(){S.offers=S.offers.filter(o=>ad(o.ad)&&!ad(o.ad).sold);
+return '<h3>Покупатели</h3>'+(S.offers.map(o=>`<button class="line" data-a="openoffer" data-v="${o.id}"><b>${o.name}: ${esc(ad(o.ad).title)}</b><small>${esc(o.log.at(-1).t)}</small></button>`).join('')||'<p>Пока никто не написал.</p>')}
+function offerChat(B){const o=S.offers.find(x=>x.id==view.offer),a=o&&ad(o.ad);if(!a||a.sold){view=null;render();return}
+B.innerHTML=`<div class="th"><button class="pill rnd" data-a="back" aria-label="Назад">←</button><div class="pill who"><i>${o.name[0]}</i><span><b>${o.name}</b><small>${esc(a.title)} · ${rub(a.price)}</small></span></div></div><div class="olog">${o.log.map(m=>`<div class="m ${m.me?'me':''}">${esc(m.t)}</div>`).join('')}</div><div class="obar"><div class="row"><button class="pri" data-a="acc" data-v="${o.id}">${o.swap?'Обменять':'Продать за '+rub(o.price)}</button><button data-a="dec" data-v="${o.id}">Отказать</button></div><form data-counter="${o.id}" class="bar"><div class="pill"><input id="text" name="price" placeholder="Сообщение или своя цена" autocomplete="off" required></div><button class="go" aria-label="Отправить">➤</button></form></div>`;
+B.scrollTop=1e6}
+function talk(t){const q=t.toLowerCase();
+if(/завтр|сегодня|\d:\d\d|(^|\s)в \d/.test(q))return'Отлично, время подходит. Буду.';
+if(/во сколько|когда|время/.test(q))return any(['Могу сегодня в 18:00, подойдёт?','Давайте завтра в 12:00?','Освобожусь после семи вечера, удобно?']);
+if(/привет|здрав|добр/.test(q))return'Здравствуйте! Ну что, договоримся?';
+if(/состоян|работает|царап|дефект|нов/.test(q))return'Понял. Если всё как в объявлении, беру.';
+if(/где|адрес|город/.test(q))return'Мне подходит, подъеду куда скажете.';
+if(/нет|дорого|не отдам/.test(q))return'Жаль. Тогда назовите вашу цену.';
+if(/(^|\s)(да|ок|хорошо|договорились|давай|ладно)/.test(q))return any(['Супер, тогда договорились.','Отлично, жду.']);
+return any(['Понял. А где можно забрать?','А поторговаться можно?','Ясно. А коробка или чек есть?'])}
+function sell(f){const i=owned().find(x=>x.id==f.dataset.sell),p=Math.floor(+new FormData(f).get('price'));if(!i||!(p>0))return;
+S.ads.push({id:Date.now(),from:i.id,title:i.title,price:p,orig:i.price,cat:i.cat,city:i.city,desc:'Продаю, всё в порядке.',icon:i.icon,kw:i.kw,v:i.v,seller:'Вы',mine:true});
+S.orders=S.orders.filter(x=>x!=i.id);tab='me';view=null;save();render();toast('Объявление опубликовано')}
+function incoming(){const a=any(S.ads.filter(a=>!a.sold&&(a.n||0)<4));if(!a)return;
+const fair=a.orig||a.price;if(a.price>fair*1.6&&Math.random()<.7)return;
+const o={id:Date.now(),ad:a.id,name:any(NAMES)},kind=any(['buy','low','low','swap']),max=Math.round(Math.min(a.price,fair*1.35));let say;
+if(kind=='swap'){const x=any(BASE.filter(b=>b.cat<8&&b.price<=a.price*1.2&&b.price>=a.price*.4));if(!x)return;o.swap=x;o.add=Math.max(0,Math.round((a.price-x.price)/200)*100);say=`Здравствуйте! Меняю на «${x.title}»${o.add?` с доплатой ${rub(o.add)}`:''}. Интересно?`}
+else if(kind=='buy'&&a.price<=max){o.price=a.price;say=any(['Здравствуйте! Ещё актуально? Беру за вашу цену.','Добрый день, заберу сегодня без торга.'])}
+else{o.price=Math.max(1,Math.round(a.price*(.6+Math.random()*.3)/10)*10);say=any([`Привет! Отдадите за ${rub(o.price)}? Заберу сегодня.`,`Скиньте до ${rub(o.price)}, и я беру.`])}
+o.max=Math.max(max,o.price||0);o.log=[{t:say}];a.n=(a.n||0)+1;S.offers.unshift(o);save();toast(o.name+': '+say,o.id);
+if(app=='resale'&&tab=='chats'&&!view&&document.activeElement.tagName!='INPUT')render()}
+function counter(f){const o=S.offers.find(x=>x.id==f.dataset.counter),t=String(new FormData(f).get('price')).trim();if(!o||!t)return;
+const m=t.replace(/(\d)\s+(?=\d{3})/g,'$1').match(/\d+/),time=/завтр|сегодня|\d:\d\d|(^|\s)в \d{1,2}($|\s)/i.test(t),p=o.swap||time||!m?0:+m[0];
+o.log.push({me:1,t});
+if(p<10){o.log.push({t:talk(t)});save();render();return}
+if(p<=o.max){o.price=p;o.log.push({t:'Договорились, беру!'})}
+else if(p<=o.max*1.2&&!o.last){o.last=1;o.price=o.max;o.log.push({t:`Дороговато. ${rub(o.max)}, это моё последнее слово.`})}
+else{S.offers=S.offers.filter(x=>x!=o);toast(o.name+': слишком дорого, не беру')}
+save();render()}
+function accept(o){const a=ad(o.ad);if(!a||a.sold)return;a.sold=1;
+if(o.swap){const x={...o.swap,id:Date.now()};S.kept.push(x);S.orders.push(x.id);if(o.add)money(o.add,'Доплата за обмен');toast('Обмен: новая вещь в инвентаре')}
+else{money(o.price,'Продажа: '+a.title);toast('Продано!')}
+S.offers=S.offers.filter(y=>y.ad!=o.ad)}
+setInterval(incoming,9000);
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.go'))e.preventDefault()});
+const kb=()=>{const on=/INPUT|TEXTAREA/.test(document.activeElement.tagName);document.body.classList.toggle('kb',on);if(on&&$('#body').className=='chat')setTimeout(()=>$('#body').scrollTop=1e6,300)};
+document.addEventListener('focusin',kb);document.addEventListener('focusout',()=>setTimeout(kb,200));document.addEventListener('click',()=>setTimeout(kb,300));
+const tick=()=>$('#clock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
+const cache={};
+const wiki=(l,t,more='')=>fetch(`https://${l}.wikipedia.org/w/api.php?origin=*&format=json&formatversion=2&action=query&redirects=1&prop=pageimages${more}&piprop=thumbnail|name&pithumbsize=500&titles=${encodeURIComponent(t)}`).then(r=>r.json()).then(d=>d.query.pages[0]);
+const good=p=>p&&p.thumbnail&&/\.(jpe?g|png)$/i.test(p.pageimage)&&!/logo|map|diagram/i.test(p.pageimage);
+const load=k=>cache[k]||=(async()=>{const en=await wiki('en',k,'|langlinks&lllimit=500');
+const others=await Promise.all(['ru','de','fr'].map(l=>{const x=(en.langlinks||[]).find(y=>y.lang==l);return x?wiki(l,x.title).catch(()=>null):null}));
+const got=new Set;return[en,...others].filter(p=>good(p)&&!got.has(p.pageimage)&&got.add(p.pageimage)).map(p=>({thumburl:p.thumbnail.source,descriptionurl:'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.pageimage)}))})().catch(()=>[]);
+const io=new IntersectionObserver(es=>es.forEach(async({isIntersecting,target:el})=>{
+if(!isIntersecting||!el.dataset.id)return;
+const a=ad(el.dataset.id);el.removeAttribute('data-id');io.unobserve(el);
+const l=await load(a.kw),p=l[a.v%l.length];if(!p)return;
+if(!el.classList.contains('big')){el.innerHTML=`<img src="${p.thumburl}" alt="${esc(a.title)}">`;return}
+el.innerHTML=`<div class="gal">${l.map(x=>`<img src="${x.thumburl}" alt="">`).join('')}</div>`;
+const n=$('#win #cnt');if(n){n.textContent='1 - '+l.length;el.firstChild.onscroll=e=>n.textContent=Math.round(e.target.scrollLeft/e.target.clientWidth)+1+' - '+l.length}}),{root:$('#body'),rootMargin:'300px'});
+new MutationObserver(()=>document.querySelectorAll('.pic[data-id]').forEach(el=>io.observe(el))).observe($('#body'),{childList:true,subtree:true});
+$('#body').addEventListener('scroll',()=>{const B=$('#body');
+if(tab=='feed'&&!view&&$('#grid')&&limit<found.length&&B.scrollTop+B.clientHeight>B.scrollHeight-700){$('#grid').insertAdjacentHTML('beforeend',found.slice(limit,limit+40).map(card).join(''));limit+=40}});
+let y0=null,dy=0;const P=$('#ptr'),B0=$('#body'),hide=()=>{P.className='';P.style.cssText='';B0.style.cssText=''};
+B0.addEventListener('touchstart',e=>{dy=0;y0=!P.className&&app=='resale'&&tab=='feed'&&!view&&B0.scrollTop<=0?e.touches[0].clientY:null},{passive:true});
+B0.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){hide();return}e.preventDefault();
+const p=Math.min(dy/2,90);B0.style.cssText=`transform:translateY(${p}px);transition:none`;
+P.style.opacity=Math.min(1,dy/80);P.style.transform=`translateY(${p/2-22}px) rotate(${dy*2}deg)`},{passive:false});
+B0.addEventListener('touchend',()=>{if(y0==null)return;y0=null;if(dy<110){hide();return}
+P.className='spin';P.style.cssText='opacity:1;transform:translateY(8px)';B0.style.cssText='transform:translateY(60px)';
+setTimeout(()=>{hide();gen();limit=40;view=null;render()},800)});
+B0.addEventListener('touchcancel',()=>{y0=null;hide()});
+tick();setInterval(tick,10000);render();
+</script>
+<style>
+*{-webkit-tap-highlight-color:transparent}button{transition:transform .12s}button:active{transform:scale(1.08)}
+.app i svg{width:36px;height:36px;fill:#fff;vertical-align:middle}.app i{line-height:68px}
+.line{display:flex;gap:12px;align-items:center;background:#1a1a1a}.line em{flex:none;width:48px;height:48px;line-height:48px;text-align:center;border-radius:50%;background:var(--ac);font:800 20px/48px sans-serif}.line span{flex:1;min-width:0}.line small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.line u{text-decoration:none;background:#ec6a9c;border-radius:12px;padding:2px 9px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0}.tiles button{font-size:12px;padding:10px 2px}.tiles button.sel svg{fill:#fff}.tiles svg{display:block;margin:0 auto 6px;width:28px;height:28px;fill:var(--ac)}
+#shade{position:absolute;inset:0;z-index:12;background:#6e6e6eee;padding:24px 14px;overflow:auto;color:#fff}#shade h1{font-size:56px;margin:0}.nt{display:flex;gap:12px;background:#1b1b1b;border-radius:28px;padding:16px;margin:10px 0}.nt i{flex:none;width:40px;height:40px;border-radius:12px;background:var(--ac);font:800 20px/40px sans-serif;font-style:normal;text-align:center}
+#mt{text-align:center;margin:6px 0}#mt button{margin:3px}
+</style>
+<script>
+S.sleep||=0;S.start||=Date.now();S.diff??=1;S.meet||={};S.notes||=[];S.read||={};
+TITLES.settings='Настройки';
+const svg=p=>`<svg viewBox="0 0 24 24"><path d="${p}"/></svg>`;
+const IC={bank:'M12 2L2 8h20zM4 10h3v8H4zM10.500 10h3v8h-3zM17 10h3v8h-3zM2 20h20v2H2z',notes:'M5 2h11l4 4v16H5zM8 10h9v2H8zM8 14h9v2H8z',settings:'M10 2h4l.5 3 2 1 2.8-1.2 2 3.500L19 10v4l2.3 1.700-2 3.500L16.500 18l-2 1-.5 3h-4l-.5-3-2-1-2.800 1.200-2-3.500L5 14v-4L2.700 8.300l2-3.500L7.500 6l2-1zM12 8.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z',sleep:'M2 5h2v9h7V8h7a4 4 0 014 4v8h-2v-3H4v3H2zM7.500 8a2.500 2.500 0 110 5 2.500 2.500 0 010-5z',send:'M3 11l18-8-7 18-3-7z',loan:'M2 6h20v12H2zm10 3a3 3 0 100 6 3 3 0 000-6z',micro:'M13 2L4 14h7l-1 8 10-13h-7z',dep:'M5 10a7 6 0 0114 0h3v5h-3l-2 5h-3v-2h-3v2H8l-2-5a7 6 0 01-1-5z'};
+document.querySelector('[data-a=wall]').remove();
+$('#desk').insertAdjacentHTML('beforeend','<button class="app" data-a="open" data-v="settings"><i></i>Настройки</button><button class="app" data-a="sleep"><i></i>Спать</button>');
+document.querySelectorAll('.app').forEach(b=>{const k=b.dataset.v||b.dataset.a,i=b.querySelector('i');if(i&&IC[k])i.innerHTML=svg(IC[k])});
+const day=()=>S.sleep+Math.floor((Date.now()-S.start)/864e5),off=()=>[0,15,50][day()%3];
+const sale=()=>BASE.forEach(x=>{x.price0??=x.price;x.price=Math.round(x.price0*(100-off())/100)});
+const gen0=gen;gen=()=>{gen0();sale()};sale();
+let bt='send';
+bankView=()=>{const k=S.bank,n=v=>v.toLocaleString('ru-RU')+' ₽',sum=(a,b)=>`<input name="sum" type="number" min="${a}" max="${b}" placeholder="Сумма, ₽" required>`;
+const F={send:'<input name="tel" type="tel" placeholder="Номер телефона" required><input name="note" placeholder="Сообщение">'+sum(1,1e7),loan:'<small>22% годовых</small>'+sum(5000,300000)+'<select name="n"><option value="6">6 мес.</option><option value="12">12 мес.</option><option value="24">24 мес.</option></select>',micro:'<small>30 дней, вернуть на 24% больше</small>'+sum(1000,30000),dep:'<small>+1% за каждый запуск</small>'+sum(1,1e7)};
+return `<div class="bc">Дебетовая карта •• 2026<b>${n(k.bal)}</b>Вклад: ${n(k.dep)}</div><div class="tiles">${[['send','Перевод'],['loan','Кредит'],['micro','Займ'],['dep','Вклад']].map(t=>`<button class="${bt==t[0]?'sel':''}" data-a="bt" data-v="${t[0]}">${svg(IC[t[0]])}${t[1]}</button>`).join('')}</div><p>${esc(bmsg)}</p><form data-bank="${bt}">${F[bt]}<button class="pri">Подтвердить</button></form>${k.dep?'<button data-a="undep">Снять вклад</button>':''}<h3>Долги</h3>${k.debts.map((d,i)=>`<div class="of"><b>${d.name}</b><small>Остаток ${n(d.left)}</small><div class="row"><button data-a="pay" data-v="${i}">Платёж ${n(Math.min(d.step,d.left))}</button><button data-a="payall" data-v="${i}">Погасить всё</button></div></div>`).join('')||'<small>Нет</small>'}<h3>Операции</h3>${k.hist.map(h=>`<div class="of">${h.n>0?'+':'−'}${n(Math.abs(h.n))}<small>${esc(h.t)} · игра</small></div>`).join('')}`};
+const key=()=>view.offer?'o'+view.offer:'s'+view.id;
+const offer=()=>S.offers.find(o=>o.id==view.offer);
+const base=render;render=()=>{
+if(app=='settings'){$('#win').hidden=false;$('header').hidden=false;$('#nav').hidden=true;$('#wt').textContent='Настройки';const B=$('#body');B.className='';
+B.innerHTML=`<h3>Сложность</h3><div class="row">${['Легко','Нормально','Сложно'].map((t,i)=>`<button class="${S.diff==i?'sel':''}" data-a="diff" data-v="${i}">${t}</button>`).join('')}</div><h3>Обои</h3><div class="row">${['Фиолет','Море','Закат'].map((t,i)=>`<button data-a="wp" data-v="${i}">${t}</button>`).join('')}</div><label>Своё фото<input type="file" id="wp" accept="image/*"></label><h3>ИИ в чатах</h3><input type="password" id="aikey" placeholder="Ключ OpenRouter" value="${esc(S.aiKey||'')}" autocomplete="off"><h3>Игра</h3><p>День ${day()+1}, скидка ${off()}%</p><button data-a="reset">Начать заново</button>`}else base();
+if(S.wallImg)$('#area').style.background=`url(${S.wallImg}) center/cover`;
+if(app!='resale')return;const B=$('#body');
+if(view&&view.meet){const m=S.meet[view.meet];$('header').hidden=true;$('#nav').hidden=true;B.className='chat';
+B.innerHTML=`<div class="row"><button data-a="back">← Уйти</button><b>Встреча · ${esc(m.name)} · ${rub(m.price)}</b></div><div class="olog">${m.log.map(x=>`<div class="m ${x.me?'me':''}">${esc(x.t)}</div>`).join('')}</div><div class="obar"><div class="row"><button class="pri" data-a="deal">${view.offer?'Отдать товар и взять':'Заплатить'} ${rub(m.price)}</button></div><form data-meet="1" class="bar"><div class="pill"><input id="text" name="t" placeholder="Говорите" autocomplete="off" required></div><button class="go">➤</button></form></div>`;B.scrollTop=1e6;return}
+if(view&&view.chat){const f=$('#win .obar')||$('#win #send');f&&f.insertAdjacentHTML('beforebegin','<div id="mt"></div>');S.read[key()]=view.offer?offer()?.log.length:S.chats[view.id]?.length;mt()}
+if(!view&&tab=='feed'&&off())B.insertAdjacentHTML('afterbegin',`<div class="bc">Сегодня скидки −${off()}%</div>`);
+if(!view&&tab=='chats')B.querySelectorAll('.line').forEach(l=>{const d=l.dataset,o=d.a=='openoffer',log=o?S.offers.find(x=>x.id==d.v)?.log:S.chats[d.v];if(!log)return;const name=l.querySelector('b').textContent.split(':')[0],nw=log.filter(x=>!x.me).length-log.slice(0,S.read[(o?'o':'s')+d.v]||0).filter(x=>!x.me).length;l.innerHTML=`<em>${esc(name[0])}</em><span><b>${esc(name)}</b><small>${esc(log.at(-1).t)}</small></span>${nw>0?`<u>${nw}</u>`:''}`})};
+function mt(){const el=$('#win #mt');if(!el||!view)return;const k=key(),n=view.offer?offer()?.log.length>1:S.chats[view.id]?.length,m=S.meet[k],s=m?Math.ceil((m.at-Date.now())/1000):0;
+const h=!n?'':!m?'<small>Выберите время встречи</small>'+['12:00','15:00','18:00','21:00'].map(t=>`<button data-a="time" data-v="${t}">${t}</button>`).join(''):s>0?`Встреча в ${m.t}. Подождите ${s} с`:'<button class="pri" data-a="go">Провести встречу</button>';if(el.innerHTML!=h)el.innerHTML=h}
+function meetSay(m,t,sell){const q=t.toLowerCase(),n=+(q.replace(/(\d)\s+(?=\d{3})/g,'$1').match(/\d{2,}/)||[0])[0],lim=[.25,.15,.05][S.diff];
+if(/бля|сук|хуй|пизд|еба|лох|идиот|туп|мраз/.test(q))return ++m.rude>1?'Всё, пошёл ты со своими заскоками. Я ухожу.':'Э, ты чё дерзишь? Нормально разговаривай, блин.';
+if(n){const ok=sell?n<=m.start*(1+lim):n>=m.start*(1-lim);if(ok){m.price=n;return any(['Ладно, чёрт с тобой, по рукам.','Уговорил. Давай.'])}return any(['Ты чё, офигел? Не, так не пойдёт.','Не-не, я сюда через весь город пёрся не за этим.'])}
+if(/привет|здоров|здрав|салам/.test(q))return 'О, здорово! Еле нашёл тебя. Ну что, смотрим?';
+if(/показ|посмотр|провер|включ/.test(q))return sell?'Дай гляну… Так, вроде целое. Царапинка тут, видишь?':'На, смотри. Всё пашет, при тебе включаю.';
+if(/царап|слом|битый|брак|не работ/.test(q))return sell?'Вот и я про то. Скинешь чуток?':'Да где сломано-то? Это пылинка, ты чего.';
+if(/дорог|скид|торг|скинь|уступ/.test(q))return sell?'Дорого, братан. Называй нормальную цифру.':'Блин, и так дёшево. Ну предложи сколько.';
+if(/пока|уход|не буду|не надо/.test(q))return 'Ну смотри сам. Только время потратил, эх.';
+if(/да|ок|норм|беру|давай|идёт/.test(q))return 'Красава. Тогда рассчитываемся.';
+return any(['Чё-чё? Тут машины шумят, повтори.','Ага… Ты по делу давай, я замёрз уже.','Короче, берём или нет?','Ну такое. А по цене что?'])}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,v=b.dataset.v;
+if(a=='sleep'){S.sleep++;save();gen();toast('Доброе утро! День '+(day()+1)+(off()?`, скидки −${off()}%`:''))}
+else if(a=='bt')bt=v;else if(a=='diff')S.diff=+v;else if(a=='wp'){S.wall=+v;S.wallImg=''}
+else if(a=='reset'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Точно стереть всё?';return}localStorage.removeItem('resale');location.reload()}
+else if(a=='time'){S.meet[key()]={t:v,at:Date.now()+20000}}
+else if(a=='go'){const k=key(),m=S.meet[k],o=view.offer&&offer(),ad0=ad(view.id);Object.assign(m,{name:o?o.name:ad0.seller,price:o?o.price||o.add||0:S.talk?.[view.id]?.deal||ad0.price,rude:0,log:[{t:'Привет! Я на месте, у входа. Это ты?'}]});m.start=m.price;view={...view,meet:k}}
+else if(a=='deal'){const m=S.meet[view.meet],o=view.offer&&offer(),x=ad(view.id);if(o){o.price=m.price;if(o.swap)o.add=m.price;accept(o)}else{if(S.bank.bal<m.price){b.textContent='Не хватает денег';return}money(-m.price,'Встреча: '+x.title);if(!S.kept.some(y=>y.id==x.id))S.kept.push(x);x.price=m.price;S.orders.push(x.id)}delete S.meet[view.meet];view=null;tab='prof';toast('Сделка прошла')}
+else return;save();render()});
+document.addEventListener('submit',e=>{if(!e.target.dataset.meet)return;const m=S.meet[view.meet],t=new FormData(e.target).get('t');m.log.push({me:1,t});m.log.push({t:meetSay(m,t,!!view.offer)});save();render();$('#win #text').focus()});
+document.addEventListener('change',e=>{if(e.target.id!='wp'||!e.target.files[0])return;const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,900/i.height);c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);S.wallImg=c.toDataURL('image/jpeg',.7);save();render()};i.src=r.result};r.readAsDataURL(e.target.files[0])});
+const note=(who,t)=>{S.notes=[{who,t,at:new Date().toTimeString().slice(0,5)},...S.notes].slice(0,15);save()};
+new MutationObserver(l=>l.forEach(m=>m.addedNodes.forEach(n=>n.className=='toast'&&note('Resale',n.textContent)))).observe($('#area'),{childList:true});
+let last=JSON.stringify(S.bank.hist[0]);
+setInterval(()=>{const h=S.bank.hist[0],j=JSON.stringify(h);if(j!=last){last=j;h&&note('Банк',(h.n>0?'+':'')+h.n+' ₽ · '+h.t)}
+S.offers.forEach(o=>{if(!o.d){o.d=1;const k=[1.15,1,.85][S.diff];o.max=Math.round(o.max*k)}});mt()},1000);
+function shade(){$('#shade')?.remove();const d=new Date();$('#area').insertAdjacentHTML('beforeend',`<div id="shade"><h1>${d.toTimeString().slice(0,5)}</h1><p>${d.toLocaleDateString('ru-RU',{weekday:'short',day:'numeric',month:'short'})}</p>${S.notes.map(n=>`<div class="nt"><i>${n.who[0]}</i><div><b>${n.who}</b> · ${n.at}<small>${esc(n.t)}</small></div></div>`).join('')||'<p>Нет уведомлений</p>'}<div class="row" style="justify-content:center"><button id="clr">Очистить</button><button id="shx">✕</button></div></div>`)}
+document.addEventListener('input',e=>{if(e.target.id=='aikey'){S.aiKey=e.target.value.trim();save()}});
+let aiErr=0;
+setInterval(async()=>{if(!S.aiKey||app!='resale'||!view||!view.chat)return;
+const o=view.offer&&offer(),a=ad(view.id),log=view.meet?S.meet[view.meet]?.log:o?o.log:S.chats[view.id];
+const last=log?.at(-1);if(!last||last.me||last.ai||!log.at(-2)?.me)return;
+last.ai=1;const draft=last.t,show=()=>{const els=document.querySelectorAll('#win .m');if(els.length)els[els.length-1].textContent=last.t};
+const role=(view.offer?'покупатель, пользователь продаёт тебе товар':'продавец, пользователь покупает у тебя товар')+(view.meet?', вы сейчас встретились лично':', вы переписываетесь');
+const sys=`Это игра про объявления. Ты ${role}. Товар: ${a.title}, цена ${a.price} ₽, город ${a.city}. Отвечай по-русски, живо и коротко, как обычный человек, без мата и непристойностей. Передай смысл черновика ответа и не меняй цены и договорённости. Черновик: «${draft}»`;
+last.t='…';show();
+try{const r=await fetch('https://openrouter.ai/api/v1/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+S.aiKey,'Content-Type':'application/json'},body:JSON.stringify({model:'openrouter/auto',max_tokens:200,messages:[{role:'system',content:sys},...log.slice(-9,-1).map(m=>({role:m.me?'user':'assistant',content:m.t}))]})});
+if(!r.ok)throw r.status;last.t=(await r.json()).choices[0].message.content.trim()||draft}
+catch(err){last.t=draft;if(Date.now()-aiErr>30000){aiErr=Date.now();toast('ИИ не ответил: '+(typeof err=='number'?'ошибка '+err:'нет связи'))}}
+save();show()},500);
+let sh=null;document.addEventListener('touchstart',e=>{const y=e.touches[0].clientY-$('#area').getBoundingClientRect().top;sh=y<45?e.touches[0].clientY:null},{passive:true});
+document.addEventListener('touchend',e=>{if(sh!=null&&e.changedTouches[0].clientY-sh>60)shade()});
+document.addEventListener('click',e=>{if(e.target.id=='clock')shade();if(e.target.id=='clr'){S.notes=[];save();shade()}if(e.target.id=='shx')$('#shade').remove()});
+render();
+</script>
+</body>
+</html>
